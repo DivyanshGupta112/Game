@@ -7,6 +7,8 @@ import { AuthProvider } from "@/hooks/use-auth";
 
 import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
+import Generate from "@/pages/generate";
+import TimetableDetail from "@/pages/timetable-detail";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -16,6 +18,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/generate" component={Generate} />
+      <Route path="/timetables/:id" component={TimetableDetail} />
       <Route component={NotFound} />
     </Switch>
   );
