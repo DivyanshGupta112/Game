@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Timetable Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: timetables
+    description: Timetable CRUD operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,255 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      description: Returns the currently logged-in user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid input or user already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /timetables:
+    get:
+      operationId: listTimetables
+      tags: [timetables]
+      summary: List user's timetables
+      responses:
+        "200":
+          description: List of timetables
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Timetable"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createTimetable
+      tags: [timetables]
+      summary: Create a new timetable
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTimetableBody"
+      responses:
+        "201":
+          description: Timetable created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Timetable"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /timetables/{id}:
+    get:
+      operationId: getTimetable
+      tags: [timetables]
+      summary: Get a single timetable
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Timetable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Timetable"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateTimetable
+      tags: [timetables]
+      summary: Update a timetable
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTimetableBody"
+      responses:
+        "200":
+          description: Updated timetable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Timetable"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteTimetable
+      tags: [timetables]
+      summary: Delete a timetable
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /timetables/generate:
+    post:
+      operationId: generateTimetable
+      tags: [timetables]
+      summary: Generate a timetable from preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateTimetableBody"
+      responses:
+        "200":
+          description: Generated timetable schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedSchedule"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /timetables/dashboard-summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [timetables]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +287,230 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - email
+        - name
+        - createdAt
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        message:
+          type: string
+      required:
+        - user
+        - message
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+      required:
+        - email
+        - password
+        - name
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    Subject:
+      type: object
+      properties:
+        name:
+          type: string
+        hoursPerWeek:
+          type: integer
+        priority:
+          type: string
+          enum: [low, medium, high]
+      required:
+        - name
+        - hoursPerWeek
+        - priority
+
+    ScheduleSlot:
+      type: object
+      properties:
+        day:
+          type: string
+        time:
+          type: string
+        subject:
+          type: string
+        duration:
+          type: integer
+      required:
+        - day
+        - time
+        - subject
+        - duration
+
+    Timetable:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        name:
+          type: string
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subject"
+        hoursPerDay:
+          type: integer
+        preference:
+          type: string
+          enum: [morning, evening, balanced]
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleSlot"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - userId
+        - name
+        - subjects
+        - hoursPerDay
+        - preference
+        - schedule
+        - createdAt
+        - updatedAt
+
+    CreateTimetableBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subject"
+        hoursPerDay:
+          type: integer
+        preference:
+          type: string
+          enum: [morning, evening, balanced]
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleSlot"
+      required:
+        - name
+        - subjects
+        - hoursPerDay
+        - preference
+        - schedule
+
+    UpdateTimetableBody:
+      type: object
+      properties:
+        name:
+          type: string
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subject"
+        hoursPerDay:
+          type: integer
+        preference:
+          type: string
+          enum: [morning, evening, balanced]
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleSlot"
+
+    GenerateTimetableBody:
+      type: object
+      properties:
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subject"
+        hoursPerDay:
+          type: integer
+        preference:
+          type: string
+          enum: [morning, evening, balanced]
+      required:
+        - subjects
+        - hoursPerDay
+        - preference
+
+    GeneratedSchedule:
+      type: object
+      properties:
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleSlot"
+      required:
+        - schedule
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalTimetables:
+          type: integer
+        totalSubjects:
+          type: integer
+        totalStudyHoursPerWeek:
+          type: integer
+        recentTimetables:
+          type: array
+          items:
+            $ref: "#/components/schemas/Timetable"
+      required:
+        - totalTimetables
+        - totalSubjects
+        - totalStudyHoursPerWeek
+        - recentTimetables
